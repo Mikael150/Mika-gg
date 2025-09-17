@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MikaGG — Mercado de Contas e Itens de Jogos</title>
+  <style>
+    :root{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;--accent:#2b6ef6;--muted:#666}
+    body{margin:0;background:#f4f6fb;color:#111}
+    header{background:linear-gradient(90deg,#1f2937,#111827);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
+    header h1{font-size:20px;margin:0}
+    .container{max-width:1000px;margin:28px auto;padding:0 16px}
+    .card{background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.06);padding:18px;margin-bottom:16px}
+    .row{display:flex;gap:12px;align-items:center}
+    .col{flex:1}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    input,textarea,select,button{font-size:14px;padding:10px;border-radius:8px;border:1px solid #e6e9ef}
+    textarea{min-height:90px;resize:vertical}
+    .btn{background:var(--accent);color:#fff;border:none;cursor:pointer}
+    .btn.secondary{background:#fff;color:var(--accent);border:1px solid #dbe6ff}
+    .listing{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .listing-item{overflow:hidden;border-radius:10px}
+    .listing-item img{width:100%;height:140px;object-fit:cover}
+    .meta{padding:10px}
+    .price{font-weight:700;color:#0b6}
+    .actions{display:flex;gap:8px;margin-top:10px}
+    .chat{height:420px;display:flex;flex-direction:column}
+    .messages{flex:1;overflow:auto;padding:12px;border:1px solid #eef3ff;background:#fbfdff;border-radius:8px}
+    .msg{margin-bottom:8px}
+    .msg.me{text-align:right}
+    .preview{display:flex;gap:12px;align-items:center}
+    .small{font-size:13px;color:var(--muted)}
+    footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:700px){.form-grid{grid-template-columns:1fr}.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MikaGG <span style="font-weight:400;color:#cbd5e1;font-size:13px">— venda e compre contas e itens facilmente</span></h1>
+    <div>
+      <button class="btn" id="openLogin">Entrar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Cadastrar anúncio</h2>
+      <p class="small">Preencha os dados: foto, título, descrição, jogo e preço. Login por e‑mail/senha ou Conta Google.</p>
+      <form id="sellForm" class="form-grid">
+        <div>
+          <label class="small">Foto (URL)</label>
+          <input id="imgUrl" placeholder="Cole a URL da imagem ou carregue depois" />
+        </div>
+        <div>
+          <label class="small">Jogo</label>
+          <select id="game">
+            <option>Roblox</option>
+            <option>Free Fire</option>
+            <option>Minecraft</option>
+            <option>Outros</option>
+          </select>
+        </div>
+
+        <div style="grid-column:1/3">
+          <label class="small">Título do anúncio</label>
+          <input id="title" placeholder="Ex: Conta Roblox com itens raros" />
+        </div>
+
+        <div style="grid-column:1/3">
+          <label class="small">Descrição</label>
+          <textarea id="desc" placeholder="Conte para o comprador o que está vendendo (email/login, itens, nível, etc.)"></textarea>
+        </div>
+
+        <div>
+          <label class="small">Preço (R$)</label>
+          <input id="price" type="number" min="0" step="0.01" placeholder="0.00" />
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="btn" id="publish">Publicar anúncio</button>
+          <button type="button" class="btn secondary" id="previewBtn">Visualizar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Anúncios recomendados</h2>
+      <div id="listings" class="listing">
+        <!-- itens serão inseridos por JS -->
+      </div>
+    </section>
+
+    <section class="card row">
+      <div class="col">
+        <h3>Converse com o vendedor</h3>
+        <div class="chat">
+          <div id="messages" class="messages"></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="chatInput" placeholder="Escreva uma mensagem..." />
+            <button class="btn" id="sendChat">Enviar</button>
+          </div>
+        </div>
+      </div>
+      <div style="width:320px">
+        <h3>Pré‑visualização do anúncio</h3>
+        <div class="card preview" id="adPreview">
+          <img id="previewImg" src="https://via.placeholder.com/160x100?text=MikaGG" alt="preview" style="width:160px;height:100px;object-fit:cover;border-radius:8px" />
+          <div>
+            <div id="previewTitle">Título do anúncio</div>
+            <div class="small" id="previewGame">Jogo</div>
+            <div class="price" id="previewPrice">R$ 0.00</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    MikaGG — Mercado seguro para compra e venda de contas e itens. Lembre-se: sempre verifique o vendedor antes de comprar.
+  </footer>
+
+  <!-- Simulação de Login/Interação (sem backend) -->
+  <div id="loginModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center">
+    <div style="background:#fff;padding:18px;border-radius:10px;max-width:420px;width:94%">
+      <h3>Entrar no MikaGG</h3>
+      <p class="small">Faça login com e‑mail/senha ou use sua Conta Google.</p>
+      <input id="loginEmail" placeholder="Email" style="width:100%;margin-bottom:8px" />
+      <input id="loginPass" placeholder="Senha" type="password" style="width:100%;margin-bottom:8px" />
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="doLogin">Entrar</button>
+        <button class="btn secondary" id="googleLogin">Entrar com Google</button>
+        <button class="btn secondary" id="closeLogin">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dados locais (simulação)
+    const listings = [];
+
+    function renderListings(){
+      const container = document.getElementById('listings');
+      container.innerHTML = '';
+      if(listings.length===0){
+        container.innerHTML = '<div class="small">Nenhum anúncio ainda — seja o primeiro a publicar!</div>';
+        return;
+      }
+      listings.forEach((l,idx)=>{
+        const div = document.createElement('div');
+        div.className = 'card listing-item';
+        div.innerHTML = `
+          <img src="${l.img||'https://via.placeholder.com/400x200?text=Sem+imagem'}" alt="${l.title}" />
+          <div class="meta">
+            <div style="font-weight:600">${l.title}</div>
+            <div class="small">${l.game}</div>
+            <div class="price">R$ ${Number(l.price).toFixed(2)}</div>
+            <div class="actions">
+              <button class="btn" onclick="buy(${idx})">Comprar</button>
+              <button class="btn secondary" onclick="openChat(${idx})">Conversar</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      })
+    }
+
+    function buy(i){
+      const a = listings[i];
+      alert('Você clicou em Comprar: ' + a.title + '\nAbra o chat para combinar a transferência.');
+    }
+
+    function openChat(i){
+      const messages = document.getElementById('messages');
+      messages.innerHTML = '';
+      addMessage('Sistema: Você abriu o chat com o vendedor de "' + listings[i].title + '"');
+    }
+
+    function addMessage(text, me=false){
+      const messages = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = 'msg' + (me? ' me':'');
+      div.textContent = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    document.getElementById('publish').addEventListener('click', ()=>{
+      const title = document.getElementById('title').value.trim();
+      const img = document.getElementById('imgUrl').value.trim();
+      const desc = document.getElementById('desc').value.trim();
+      const price = document.getElementById('price').value || 0;
+      const game = document.getElementById('game').value;
+      if(!title || !desc){
+        alert('Coloque pelo menos um título e descrição.');
+        return;
+      }
+      listings.push({title,img,desc,price,game});
+      renderListings();
+      // limpa parcialmente
+      document.getElementById('title').value='';
+      document.getElementById('imgUrl').value='';
+      document.getElementById('desc').value='';
+      document.getElementById('price').value='';
+      alert('Anúncio publicado (simulado). Lembre-se de confirmar identidade ao negociar.');
+    });
+
+    document.getElementById('previewBtn').addEventListener('click', ()=>{
+      const img = document.getElementById('imgUrl').value.trim();
+      const title = document.getElementById('title').value.trim()||'Título do anúncio';
+      const game = document.getElementById('game').value;
+      const price = document.getElementById('price').value||0;
+      document.getElementById('previewImg').src = img || 'https://via.placeholder.com/160x100?text=MikaGG';
+      document.getElementById('previewTitle').textContent = title;
+      document.getElementById('previewGame').textContent = game;
+      document.getElementById('previewPrice').textContent = 'R$ ' + Number(price).toFixed(2);
+    });
+
+    // Chat simples
+    document.getElementById('sendChat').addEventListener('click', ()=>{
+      const txt = document.getElementById('chatInput').value.trim();
+      if(!txt) return;
+      addMessage('Você: ' + txt, true);
+      document.getElementById('chatInput').value='';
+      // resposta automática do vendedor simulado
+      setTimeout(()=> addMessage('Vendedor: Obrigado pela mensagem! Podemos combinar por aqui.'),700);
+    });
+
+    // Login modal
+    document.getElementById('openLogin').addEventListener('click', ()=>document.getElementById('loginModal').style.display='flex');
+    document.getElementById('closeLogin').addEventListener('click', ()=>document.getElementById('loginModal').style.display='none');
+    document.getElementById('doLogin').addEventListener('click', ()=>{
+      const e = document.getElementById('loginEmail').value.trim();
+      if(!e) return alert('Coloque um e-mail.');
+      document.getElementById('loginModal').style.display='none';
+      alert('Login simulado efetuado: ' + e);
+    });
+    document.getElementById('googleLogin').addEventListener('click', ()=>{
+      alert('Fluxo de login com Google (simulado). Em produção, redirecione para OAuth do Google.');
+    });
+
+    // inicializa
+    renderListings();
+  </script>
+</body>
+</html>
